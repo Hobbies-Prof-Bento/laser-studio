@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laser Studio MetaBee · Gerador de caixas</title>
+<style>
+  :root { --fundo:#f6f3ee; --painel:#fff; --linha:#e2ddd4; --texto:#222; --suave:#6b665e; --mel:#f2a900; --mel2:#c98a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; color:var(--texto); background:var(--fundo); height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 16px; background:#1c1a17; color:#fff; }
+  header b { color:var(--mel); } header small { color:#bbb; }
+  main { flex:1; display:grid; grid-template-columns: 360px 1fr; min-height:0; }
+  aside { border-right:1px solid var(--linha); background:var(--painel); display:flex; flex-direction:column; min-height:0; }
+  .abas { display:flex; border-bottom:1px solid var(--linha); }
+  .abas button { flex:1; padding:9px; border:0; background:none; cursor:pointer; font-weight:600; color:var(--suave); border-bottom:3px solid transparent; }
+  .abas button.ativa { color:var(--texto); border-bottom-color:var(--mel); }
+  .painel { display:none; flex:1; min-height:0; overflow:auto; padding:12px; }
+  .painel.ativo { display:flex; flex-direction:column; }
+  #conversa { flex:1; overflow:auto; display:flex; flex-direction:column; gap:8px; padding-bottom:8px; }
+  .msg { max-width:88%; padding:8px 11px; border-radius:12px; white-space:pre-wrap; }
+  .bot { background:#f1ede6; align-self:flex-start; border-top-left-radius:3px; }
+  .eu { background:var(--mel); align-self:flex-end; border-top-right-radius:3px; }
+  .opcoes { display:flex; flex-wrap:wrap; gap:6px; }
+  .opcoes button { border:1px solid var(--mel2); background:#fff; border-radius:16px; padding:5px 11px; cursor:pointer; }
+  .opcoes button:hover { background:#fff6df; }
+  form.enviar { display:flex; gap:6px; padding-top:8px; border-top:1px solid var(--linha); }
+  form.enviar input { flex:1; padding:8px; border:1px solid var(--linha); border-radius:8px; font:inherit; }
+  button.prim { background:var(--mel); border:0; border-radius:8px; padding:8px 12px; font-weight:600; cursor:pointer; }
+  button.prim:hover { background:var(--mel2); }
+  fieldset { border:1px solid var(--linha); border-radius:8px; margin:0 0 10px; padding:8px 10px; }
+  legend { font-weight:700; padding:0 4px; }
+  label.campo { display:grid; grid-template-columns: 1fr 92px; align-items:center; gap:6px; margin:4px 0; }
+  label.campo input[type=number], label.campo input[type=text] { width:100%; padding:4px 6px; border:1px solid var(--linha); border-radius:6px; font:inherit; }
+  label.marca { display:block; margin:4px 0; }
+  .sup { color:#b35c00; font-size:11px; }
+  section { display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .barra { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--linha); background:var(--painel); }
+  .barra .grupo { display:flex; gap:4px; }
+  .barra .grupo button { border:1px solid var(--linha); background:#fff; padding:6px 10px; border-radius:6px; cursor:pointer; }
+  .barra .grupo button.ativa { background:#1c1a17; color:#fff; }
+  .info { padding:6px 14px; color:var(--suave); font-size:12.5px; border-bottom:1px solid var(--linha); background:#fbfaf7; }
+  .info .ok { color:#2a7a2a; font-weight:600; } .info .erro { color:#b00; font-weight:600; }
+  #palco { flex:1; overflow:auto; padding:16px; }
+  #palco svg { background:#e8cfa4; box-shadow:0 1px 6px rgba(0,0,0,.15); max-width:100%; height:auto; display:block; margin:0 auto 16px; }
+  #palco svg path[stroke] { stroke-width:.35; }
+  .abas button { padding:9px 4px; font-size:12.5px; }
+  #palco3d { flex:1; display:none; flex-direction:column; min-height:0; }
+  #palco3d canvas { flex:1; width:100%; min-height:0; cursor:grab; touch-action:none; }
+  #palco3d .ctl { display:flex; gap:12px; align-items:center; padding:6px 14px; background:#fbfaf7; border-bottom:1px solid var(--linha); font-size:12.5px; }
+  .lista { list-style:none; padding:0; margin:6px 0; } .lista li { display:flex; gap:6px; align-items:center; padding:4px 0; border-bottom:1px dashed var(--linha); }
+  .lista li span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lista button, .peq { border:1px solid var(--linha); background:#fff; border-radius:6px; padding:3px 8px; cursor:pointer; font:inherit; font-size:12px; }
+  select { font:inherit; padding:3px; border:1px solid var(--linha); border-radius:6px; max-width:100%; }
+  .nota { color:var(--suave); font-size:12px; margin:4px 0 8px; }
+  .estim { color:#4a4030; }
+  textarea { width:100%; min-height:60px; font:inherit; border:1px solid var(--linha); border-radius:6px; padding:6px; }
+</style>
+</head>
+<body>
+<header>
+  <div><b>Laser Studio</b> MetaBee <small>· caixas, peças e gravação para laser · <span id="versao"></span></small></div>
+</header>
+<main>
+  <aside>
+    <div class="abas"><button data-aba="chat" class="ativa">Conversa</button><button data-aba="medidas">Medidas</button><button data-aba="gravar">Gravar</button><button data-aba="material">Material</button><button data-aba="converter">Converter</button></div>
+    <div class="painel ativo" id="aba-chat">
+      <div id="conversa"></div>
+      <form class="enviar" id="formChat"><input id="entrada" autocomplete="off" placeholder="Digite aqui… (ou: ajuda)"><button class="prim">Enviar</button></form>
+    </div>
+    <div class="painel" id="aba-medidas">
+      <label class="campo" style="grid-template-columns:1fr 1.3fr">Tipo de caixa <select id="tipo"></select></label>
+      <p id="descTipo" class="sup" style="color:#6b665e;margin:2px 0 8px"></p>
+      <div id="campos"></div>
+      <fieldset id="campoLote"><legend>Lote de resistores</legend>
+        <label class="campo">Valores separados por vírgula <span></span></label>
+        <textarea id="lote" placeholder="10k, 1k, 4k7, 220"></textarea>
+      </fieldset>
+      <button class="prim" id="restaurar" type="button">Voltar aos valores padrão</button>
+  </div>
+    <div class="painel" id="aba-gravar">
+      <fieldset><legend>Nova gravação em uma peça</legend>
+        <label class="campo" style="grid-template-columns:1fr 1.6fr">Peça <select id="gPeca"></select></label>
+        <label class="campo" style="grid-template-columns:1fr 1.6fr">Tipo <select id="gTipo"><option value="texto">Texto</option><option value="qr">QR code</option><option value="imagem">Foto / imagem (pontilhada)</option></select></label>
+        <div id="gTextoBox"><textarea id="gConteudo" placeholder="Texto (Enter = nova linha) ou endereço do QR code"></textarea></div>
+        <div id="gImagemBox" style="display:none">
+          <input type="file" id="gArquivo" accept="image/*">
+          <label class="campo">Pontos na largura <input type="number" id="gPontos" value="120" min="20" max="300" step="10"></label>
+          <label class="campo">Brilho (−100 a 100) <input type="number" id="gBrilho" value="0" min="-100" max="100" step="5"></label>
+          <label class="marca"><input type="checkbox" id="gInverter"> Inverter (gravar as partes claras)</label>
+          <canvas id="gPrevia" style="max-width:100%;image-rendering:pixelated;border:1px solid var(--linha);display:none"></canvas>
+          <button type="button" class="peq" id="gPng" style="display:none">Baixar a imagem pontilhada (PNG)</button>
+        </div>
+        <label class="campo">Posição X (% da largura) <input type="number" id="gX" value="50" step="1"></label>
+        <label class="campo">Posição Y (% da altura) <input type="number" id="gY" value="50" step="1"></label>
+        <label class="campo">Tamanho (mm) <input type="number" id="gTam" value="8" step="0.5" min="1"></label>
+        <label class="campo">Girar (graus) <input type="number" id="gRot" value="0" step="90"></label>
+        <label class="marca"><input type="checkbox" id="gEspelhar"> Espelhar (se aparecer invertido na peça montada)</label>
+        <p class="nota">Texto: tamanho = altura das maiúsculas. QR e imagem: tamanho = largura. Deixe 4 módulos de margem lisa em volta do QR. Gravação preta = área queimada.</p>
+        <button class="prim" type="button" id="gAdd">Adicionar gravação</button>
+      </fieldset>
+      <fieldset><legend>Gravações desta caixa</legend><ul class="lista" id="gLista"></ul></fieldset>
+      <fieldset><legend>Fonte dos textos</legend>
+        <p class="nota" id="fonteAtual"></p>
+        <input type="file" id="fonteArq" accept=".ttf,.otf,.woff">
+        <button type="button" class="peq" id="fontePadrao">Voltar à fonte embutida</button>
+        <p class="nota">A fonte fica guardada neste navegador. Vale para todos os textos (valor do resistor, rótulos, etiquetas).</p>
+      </fieldset>
+    </div>
+    <div class="painel" id="aba-material">
+      <fieldset><legend>Material</legend>
+        <label class="campo" style="grid-template-columns:1fr 1.6fr">Material <select id="mSel"></select></label>
+        <div id="mCampos"></div>
+        <p class="nota">Valores marcados como suposição precisam ser confirmados com a peça de teste e com o AutoLaser. "Usar" aplica espessura, kerf e tamanho da chapa a todos os tipos de caixa.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="prim" type="button" id="mUsar">Usar este material</button><button class="peq" type="button" id="mSalvar">Salvar alterações</button><button class="peq" type="button" id="mNovo">Novo material</button><button class="peq" type="button" id="mApagar">Apagar</button></div>
+      </fieldset>
+      <fieldset><legend>Projetos salvos</legend>
+        <div style="display:flex;gap:6px"><input id="pjNome" placeholder="Nome do projeto" style="flex:1;padding:6px;border:1px solid var(--linha);border-radius:6px"><button class="prim" type="button" id="pjSalvar">Salvar</button></div>
+        <ul class="lista" id="pjLista"></ul>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="peq" type="button" id="pjExportar">Exportar todos (JSON)</button><label class="peq">Importar JSON <input type="file" id="pjImportar" accept=".json" style="display:none"></label></div>
+      </fieldset>
+    </div>
+    <div class="painel" id="aba-converter">
+      <fieldset><legend>Converter SVG para o AutoLaser</legend>
+        <p class="nota">Abre qualquer SVG (Inkscape, outros geradores) e salva uma cópia "SVG plano": sem grupos, sem transformações, só caminhos M/L/C/Z em mm, estilo em cada caminho e um objeto por letra/forma. O original não é alterado.</p>
+        <input type="file" id="cvArq" accept=".svg" multiple>
+        <ul class="lista" id="cvLista"></ul>
+      </fieldset>
+    </div>
+  </aside>
+  <section>
+    <div class="barra">
+      <div class="grupo" id="modos"><button data-modo="caixa" class="ativa">Uma caixa</button><button data-modo="lote">Lote na chapa</button><button data-modo="teste">Peça de teste</button><button data-modo="3d">Vista 3D</button></div>
+      <select id="formato" title="Formato do arquivo">
+        <option value="plano">SVG plano (AutoLaser, LightBurn)</option>
+        <option value="poligonos">SVG só com retas (se o plano falhar)</option>
+        <option value="dxf">DXF R12 (camadas GRAVAR e CORTAR)</option>
+        <option value="grupos">SVG com grupos (formato antigo v0.1)</option>
+      </select>
+      <button class="prim" id="baixar">Baixar arquivo de corte</button><button class="peq" id="manual" type="button">Manual de montagem</button>
+      <label class="marca" style="margin-left:auto"><input type="checkbox" id="colorido" checked> Cores</label><label class="marca"><input type="checkbox" id="numeros" checked> Números</label>
+    </div>
+    <div class="info" id="info"></div>
+    <div id="palco"></div>
+    <div id="palco3d"><div class="ctl">Arraste para girar, roda do mouse para zoom · Explodir <input type="range" id="explodir" min="0" max="1" step="0.05" value="0"> <button class="peq" type="button" id="v3frente">Frente</button><button class="peq" type="button" id="v3iso">Isométrica</button><button class="peq" type="button" id="v3cima">Cima</button></div><canvas id="tela3d" width="900" height="600"></canvas></div>
+  </section>
+</main>
+<script>/*FONTE*/</script>
+<script>/*LOGO*/</script>
+<script>/*OPENTYPE*/</script>
+<script>/*QRCODE*/</script>
+<script>/*CAIXA*/</script>
+<script>/*CONVERSOR*/</script>
+<script>/*RENDER3D*/</script>
+<script>/*APP*/</script>
+</body>
+</html>
