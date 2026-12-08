@@ -29,6 +29,7 @@ for (const tipo of Object.keys(C.TIPOS)) {
 const variantes = [
   ['gato', 'gato_cantos_arredondados', { cantos: 'arredondados (corte flexível)' }],
   ['medalhas', 'medalhas_com_ima', { versao: 'com ímã (moldura removível)' }],
+  ['medalhas', 'medalhas_corrente', { versao: 'corrente (fresta-fechadura + gancho)' }],
   ['medalhas', 'medalhas_avulso_1modulo', { montagem: 'só módulos avulsos (ampliar um conjunto)', avulsos: 1, conectores: 1 }],
   ['medalhas', 'medalhas_tema_atletismo', { tema: 'atletismo / corrida' }],
   ['medalhas', 'medalhas_tema_futebol', { tema: 'futebol' }],

@@ -5,7 +5,7 @@
    Unidades: milímetros. */
 (function (root) {
   'use strict';
-  const VERSAO = 'v2.0';
+  const VERSAO = 'v2.1';
 
   // ---------- resistores ----------
   const CORES = [
@@ -1191,16 +1191,24 @@
     for (let a = 0; a < cel.length; a++) for (let b = a + 1; b < cel.length; b++) if (Math.abs(Math.hypot(cel[a].x - cel[b].x, cel[a].y - cel[b].y) - F) < 0.01) pares.push([a, b]);
     return { cel, pares };
   }
+  // fechadura: círculo de raio r em (cx, yk) e fenda de largura e descendo l mm a partir do centro (y para baixo)
+  function fechadura(cx, yk, r, e, l) {
+    const s = Math.sqrt(Math.max(0, r * r - e * e / 4)), a1 = Math.atan2(s, -e / 2), a2 = Math.atan2(s, e / 2) + 2 * Math.PI, pts = [[cx - e / 2, yk + l]];
+    for (let i = 0; i <= 32; i++) { const a = a1 + (a2 - a1) * i / 32; pts.push([cx + r * Math.cos(a), yk + r * Math.sin(a)]); }
+    pts.push([cx + e / 2, yk + l]);
+    return { tipo: 'poli', pts };
+  }
   TIPOS.medalhas = {
     passos: ["Para cada módulo, empilhe de trás para frente: espaçador(es), {fundo_1} e moldura. Cole o espaçador no fundo (cola branca).",
       "Sem ímã: cole a moldura no fundo. Passe a fita da medalha pela fresta do fundo e prenda a sobra atrás, no vão do espaçador.",
       "Com ímã: cole os ímãs nos furos do fundo e da moldura, rentes às faces que se encostam, conferindo a polaridade (eles precisam se atrair). A fita fica presa entre a moldura e o fundo e a medalha troca sem ferramenta.",
       "Una os módulos vizinhos encaixando as gravatas nos entalhes dos espaçadores (por trás).",
       "Fixe na parede com um parafuso no furo do centro de cada módulo (fica escondido atrás da medalha). Use bucha se a parede pedir.",
+      "Corrente: passe o fecho (ou a ponta da corrente) pelo furo largo da fechadura, desça a corrente para a parte estreita e enrole a sobra no gancho em U atrás (cole as camadas do {gancho_1} no fundo, com a abertura do U para cima). A parede segura a corrente no gancho.",
       "Tema: cole as camadas da base da silhueta, ligue a base ao módulo da direita com a gravata, cole a silhueta sobre a base (as faixas apoiam nela) e prenda com parafusos de cabeça preta nos furos da silhueta."],
     nome: 'Porta-medalhas hexagonal', descricao: 'Módulos hexagonais (colmeia) com moldura, unidos por gravatas de encaixe; versão com ímã (troca rápida) ou sem ímã (fita na fresta).',
     params: [
-      { k: 'versao', rot: 'Versão', tipo: 'opc', opcoes: ['sem ímã (fita na fresta)', 'com ímã (moldura removível)'], def: 'sem ímã (fita na fresta)', grupo: 'Porta-medalhas (mm)', perg: 'Qual versão? Sem ímã (a fita passa por uma fresta e a moldura é colada) ou com ímã (a moldura sai e prende a fita; troca a medalha sem ferramenta)?' },
+      { k: 'versao', rot: 'Versão', tipo: 'opc', opcoes: ['sem ímã (fita na fresta)', 'com ímã (moldura removível)', 'corrente (fresta-fechadura + gancho)'], def: 'sem ímã (fita na fresta)', grupo: 'Porta-medalhas (mm)', perg: 'Qual versão? Sem ímã (a fita passa por uma fresta e a moldura é colada), com ímã (a moldura sai e prende a fita; troca a medalha sem ferramenta) ou corrente (a corrente passa por uma fresta-fechadura e enrola num gancho atrás)?' },
       { k: 'medalha', rot: 'Maior medalha (diâmetro ou altura)', tipo: 'num', def: 90, min: 30, max: 250, sup: 'suposição', grupo: 'Porta-medalhas (mm)', perg: 'Tamanho da maior medalha (mm)? A janela do hexágono fica um pouco maior.' },
       { k: 'moldura', rot: 'Largura da moldura', tipo: 'num', def: 12, min: 5, max: 40, passo: 0.5, grupo: 'Porta-medalhas (mm)' },
       { k: 'montagem', rot: 'O que gerar', tipo: 'opc', opcoes: ['conjunto completo', 'só módulos avulsos (ampliar um conjunto)'], def: 'conjunto completo', grupo: 'Formato', perg: 'Gero um conjunto completo ou só módulos avulsos para ampliar um conjunto que você já tem (cada módulo vem com sua(s) gravata(s) de ligação)?' },
@@ -1218,6 +1226,10 @@
       { k: 'silhuetaFuro', rot: 'Furos para parafuso na silhueta', tipo: 'num', def: 3.5, min: 0, max: 8, passo: 0.5, sup: 'suposição', grupo: 'Tema' },
       { k: 'fitaL', rot: 'Fresta da fita: comprimento', tipo: 'num', def: 30, min: 10, max: 60, sup: 'suposição', grupo: 'Fixação (mm)' },
       { k: 'fitaE', rot: 'Fresta da fita: largura', tipo: 'num', def: 3, min: 1.5, max: 8, passo: 0.5, sup: 'testar', grupo: 'Fixação (mm)' },
+      { k: 'fechoD', rot: 'Corrente: furo largo da fechadura (passa o fecho)', tipo: 'num', def: 12, min: 5, max: 30, passo: 0.5, sup: 'suposição', grupo: 'Fixação (mm)' },
+      { k: 'correnteE', rot: 'Corrente: largura da parte estreita', tipo: 'num', def: 4, min: 1.5, max: 10, passo: 0.5, sup: 'suposição', grupo: 'Fixação (mm)' },
+      { k: 'correnteL', rot: 'Corrente: comprimento da parte estreita', tipo: 'num', def: 16, min: 6, max: 40, passo: 0.5, grupo: 'Fixação (mm)' },
+      { k: 'ganchoL', rot: 'Corrente: largura do gancho atrás', tipo: 'num', def: 36, min: 16, max: 70, grupo: 'Fixação (mm)' },
       { k: 'imaD', rot: 'Ímã: diâmetro', tipo: 'num', def: 10, min: 3, max: 20, passo: 0.5, sup: 'suposição', grupo: 'Fixação (mm)' },
       { k: 'imaFolga', rot: 'Ímã: folga no diâmetro', tipo: 'num', def: 0.2, min: 0, max: 1, passo: 0.05, sup: 'testar', grupo: 'Fixação (mm)' },
       { k: 'parafusoD', rot: 'Furo do parafuso de parede', tipo: 'num', def: 4.5, min: 0, max: 10, passo: 0.5, sup: 'suposição', grupo: 'Fixação (mm)' },
@@ -1242,7 +1254,16 @@
       const imas = comIma ? [-90, 30, 150].map(a => { const r = (R + Ri) / 2, g = a * Math.PI / 180; return { tipo: 'circulo', cx: cx + r * Math.cos(g), cy: cy + r * Math.sin(g), r: dIma / 2 }; }) : [];
       // fresta da fita: perto do topo da janela, onde ela é larga o bastante
       const Lf = p.fitaL + 4, dyMax = Math.min(Ri / 2, Ri - (Lf + 8) * Ri / (2 * Fi)), fresta = { tipo: 'fresta', cx, cy: cy - dyMax + p.fitaE / 2 + 1, L: Lf, w: p.fitaE };
-      const furoParede = p.parafusoD > 0 ? [{ tipo: 'circulo', cx, cy, r: p.parafusoD / 2 }] : [];
+      // corrente: fechadura (furo largo em cima, parte estreita para baixo) + gancho em U colado atrás do fundo, no vão do espaçador
+      const comCorr = p.versao.startsWith('corrente');
+      const yk = cy - Ri + p.fechoD / 2 + 6, fech = comCorr ? fechadura(cx, yk, p.fechoD / 2, p.correnteE, p.correnteL) : null;
+      const gTop = yk + p.correnteL + 4, gA = 8, gLab = 5, gE = 4, gW = p.ganchoL;
+      // parafuso de parede: no centro, ou logo abaixo do gancho quando não sobra espaço (sempre atrás da medalha)
+      const yParaf = comCorr ? Math.max(cy, gTop + gA + p.parafusoD / 2 + 6) : cy;
+      if (comCorr && yParaf > cy + Ri - p.parafusoD / 2 - 8) throw new Error('A fechadura, o gancho e o parafuso não cabem nesse hexágono: diminua o furo largo ou a parte estreita, ou aumente a medalha.');
+      if (comCorr && gW > 2 * (F / 2 - Math.max(p.aro, p.gravataMeia + p.folga + 4)) - 6) throw new Error('O gancho é mais largo que o vão do espaçador: diminua a largura do gancho.');
+      const gancho = [[0, -gLab], [gE, -gLab], [gE, 0], [gW - gE, 0], [gW - gE, -gLab], [gW, -gLab], [gW, gA], [0, gA]];
+      const furoParede = p.parafusoD > 0 ? [{ tipo: 'circulo', cx, cy: yParaf, r: p.parafusoD / 2 }] : [];
       const camadas = Math.round(p.camadas), ap = F / 2 - aro;
       // referencial: x = largura na parede, z = altura (para cima), y = afastamento da parede (negativo = para frente)
       const frameMod = (c, camada) => fr([c.x - cx, -camada * t, -c.y + cy], [1, 0, 0], [0, 0, -1], [0, -1, 0], t);
@@ -1251,7 +1272,9 @@
         const k = c.ch === 'T' ? 'titulo' : cel.slice(0, i).filter(q => q.ch !== 'T').length + 1;
         for (let L = 0; L < camadas; L++)
           pecas.push({ nome: `espacador_${k}` + (camadas > 1 ? '_' + (L + 1) : ''), contornos: [hexComRabos(cx, cy, F, n, wE, Lh, fg), hexPts(cx, cy, 2 * ap)], furos: [], grav: [], hex: true, frame: frameMod(c, L) });
-        pecas.push({ nome: `fundo_${k}`, hex: true, contornos: [hexPts(cx, cy, F)], furos: furoParede.concat(comIma ? imas : [fresta]).map(f => Object.assign({}, f)), grav: [], frame: frameMod(c, camadas) });
+        pecas.push({ nome: `fundo_${k}`, hex: true, contornos: [hexPts(cx, cy, F)], furos: furoParede.concat(comIma ? imas : comCorr ? [fech] : [fresta]).map(f => Object.assign({}, f)), grav: [], frame: frameMod(c, camadas) });
+        if (comCorr && c.ch !== 'T') for (let L = 0; L < camadas; L++)
+          pecas.push({ nome: `gancho_${k}` + (camadas > 1 ? '_' + (L + 1) : ''), contornos: [gancho.map(q => [q[0] + cx - gW / 2, q[1] + gTop])], furos: [], grav: [], frame: frameMod(c, L) });
         if (c.ch === 'T') { // placa do tema: hexágono cheio com silhueta e nome gravados (fundo com furo de parafuso atrás)
           const grav = [], ic = tema ? silhueta(p.tema, R * 0.95) : null;
           if (ic) { const s = Math.min(1, F * 0.62 / ic.larg), dx = cx - ic.larg * s / 2, dy = cy - R * 0.78; grav.push({ d: mapearD(dLaços(ic.contornos), (x, y) => [dx + x * s, dy + y * s]) }); }
@@ -1305,7 +1328,7 @@
       return { pecas, semConferencia: 'peças em camadas com hexágonos: confira na vista 3D', externo: [W, (camadas + 2) * t, H],
         resumo: (avulso ? `AVULSOS para ampliar: ${cel.length} módulo(s) + ${nConect} gravata(s) de ligação (${Math.round(p.conectores)} lado(s) × ${camadas} camada(s) por módulo) · ` : '') +
           `${cel.filter(c => c.ch !== 'T').length} módulo(s)${cel.some(c => c.ch === 'T') ? ' + placa' : ''}, ${pares.length} junção(ões) com gravata · ${avulso ? 'peças' : 'conjunto'} ${n2(W)} × ${n2(H)} mm, ${n2((camadas + 2) * t)} mm de espessura · hexágono de ${n2(F)} mm entre lados, janela de ${n2(Fi)} mm · ` +
-          (tema ? `placa ${p.tema}` + (p.silhuetaGrande ? ` + silhueta de ${n2(p.silhuetaAltura)} mm` : '') + ' · ' : '') + (comIma ? `com ímã: ${cel.filter(c => c.ch !== 'T').length * 6} ímãs de ⌀ ${n2(p.imaD)} mm (3 no fundo + 3 na moldura por módulo)` : 'sem ímã: fita na fresta e moldura colada') };
+          (tema ? `placa ${p.tema}` + (p.silhuetaGrande ? ` + silhueta de ${n2(p.silhuetaAltura)} mm` : '') + ' · ' : '') + (comCorr ? `corrente: fechadura ⌀ ${n2(p.fechoD)} → ${n2(p.correnteE)} mm e gancho de ${n2(p.ganchoL)} mm atrás (moldura colada)` : comIma ? `com ímã: ${cel.filter(c => c.ch !== 'T').length * 6} ímãs de ⌀ ${n2(p.imaD)} mm (3 no fundo + 3 na moldura por módulo)` : 'sem ímã: fita na fresta e moldura colada') };
     }
   };
 
@@ -1531,7 +1554,11 @@
       const ds = [-0.2, 0, 0.2, 0.4].map(x => p.imaD + p.imaFolga + x), im = { nome: 'teste_imas_fresta', contornos: [[[0, 0], [ds.length * 16 + 6, 0], [ds.length * 16 + 6, 34], [0, 34]]], furos: [], grav: [] };
       ds.forEach((d, i) => { im.furos.push({ tipo: 'circulo', cx: 11 + i * 16, cy: 9, r: d / 2 }); im.grav.push({ d: textoCentro(numBR(Math.round(d * 100) / 100), 11 + i * 16, 22, 2.6) }); });
       im.furos.push({ tipo: 'fresta', cx: (ds.length * 16 + 6) / 2, cy: 29, L: Math.min(p.fitaL + 4, ds.length * 16 - 4), w: p.fitaE });
+      const ch = { nome: 'teste_fechaduras', contornos: [[[0, 0], [72, 0], [72, 60], [0, 60]]], furos: [], grav: [] };
+      [-1, 0, 1].forEach((d, i) => { const e = p.correnteE + d, x = 12 + i * 24; if (e >= 1.5) { ch.furos.push(fechadura(x, 12, p.fechoD / 2, e, p.correnteL)); ch.grav.push({ d: textoCentro(numBR(e), x, 12 + p.correnteL + 12, 3) }); } });
+      const gt = { nome: 'teste_gancho', contornos: [[[0, 0], [4, 0], [4, 5], [p.ganchoL - 4, 5], [p.ganchoL - 4, 0], [p.ganchoL, 0], [p.ganchoL, 13], [0, 13]]], furos: [], grav: [] };
       out.push(meia('teste_F1', 'F1'), meia('teste_F2', 'F2'), gv, im);
+      if (String(p.versao).startsWith('corrente')) out.push(ch, gt);
     } else if (tipo === 'gato') {
       // rasgos com folgas diferentes para a lingueta + amostras de friso (larguras diferentes)
       const tl = 30, fs = [0, 0.1, 0.2, 0.3], W = fs.length * 18 + 6, r = { nome: 'teste_rasgos', adds: [[0, 0, W, 50]], subs: [], grav: [] };

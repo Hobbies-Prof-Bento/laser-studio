@@ -1,5 +1,10 @@
 # CHANGELOG — Laser Studio MetaBee (caixas, peças e gravação para laser)
 
+## v2.1 — 2026-12-08 (medalha com corrente)
+- Porta-medalhas: versão nova **corrente (fresta-fechadura + gancho)**. A frente continua igual (moldura colada). O fundo ganha uma fechadura (furo largo em cima para passar o fecho, parte estreita para baixo onde a corrente fica), e atrás, no vão do espaçador, vai um **gancho em U** (uma camada por espaçador, colado no fundo) onde a sobra da corrente enrola; a parede segura a corrente no gancho. Serve para corrente de elos e de bolinha. Medidas ajustáveis e marcadas como suposição: furo largo 12 mm, parte estreita 4 × 16 mm, gancho 36 mm.
+- Quando não sobra espaço, o furo do parafuso de parede desce para logo abaixo do gancho (continua escondido atrás da medalha).
+- Peça de teste da versão corrente: 3 fechaduras (estreita −1, igual, +1 mm) e um gancho.
+
 ## v2.0 — 2026-12-08 (ajustes do segundo teste)
 - Caixa com divisórias: a altura das divisórias agora é **medida do chão** (por baixo do fundo) até o topo da divisória. Se o valor passar da parede, a divisória para na altura da parede (antes dava erro); valores muito baixos sobem para o mínimo de 10 mm acima do fundo. 0 continua sendo até a borda. Sem a caixa, a medida é da base da própria divisória.
 - Porta-medalhas: opção **só módulos avulsos** para ampliar um conjunto que já existe: escolha quantos módulos (1 por medalha) e quantos lados de cada um encostam no conjunto; sai 1 gravata por lado e por camada de espaçador. Tema e silhueta ficam desligados nesse modo.
