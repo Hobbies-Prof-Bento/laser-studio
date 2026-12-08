@@ -71,7 +71,7 @@
       else { if (!vista) vista = Vista3D($('tela3d')); ajustarTela(); vista.definir(C.montagem3D(m)); }
       html = `<b>${T().nome}</b> · ${m.resumo}`;
       if (modo === 'lote') html += ` · ${T().lotePorValor ? listaLote().length : T().loteInterno ? (m.unidades || 1) : Math.round(P().quantidade || 1)} unidade(s) em ${svgs.length} chapa(s) de ${P().chapaL} × ${P().chapaA} mm`;
-      if (modo === 'teste') html += ' · peça de teste: A+B = encaixe de dentes' + (tipo === 'resistores' ? ', tira = frestas' : ', C+D = aba no furo, E1+E2 = meia-madeira');
+      if (modo === 'teste') html += ' · peça de teste: A+B = encaixe de dentes' + (tipo === 'resistores' ? ', tira = frestas' : tipo === 'gato' ? ', rasgos com folgas 0 a 0,3 + lingueta, amostras de friso' : tipo === 'medalhas' ? ', F1+F2+gravata = união dos módulos, furos de ímã com folgas, fresta da fita' : ', C+D = aba no furo, E1+E2 = meia-madeira');
       if (conf.ok === null) html += ` · <span class="sup">sem conferência 3D automática (${conf.msg})</span>`;
       else html += conf.ok ? ' · <span class="ok">encaixes conferidos em 3D</span>' : ` · <span class="erro">problema na montagem: ${conf.exemplos.join('; ')}</span>`;
       const e = estimativa(em3d ? 'caixa' : modo);

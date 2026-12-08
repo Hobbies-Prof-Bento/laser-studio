@@ -6,13 +6,15 @@ Gerador de caixas, peças e gravações para cortadora a laser. Funciona inteiro
 **Usar no computador:** baixe `app/laser-studio.html` e abra no navegador.
 
 ## O que faz
-- **Caixas com encaixe de dentes** e compensação de kerf: dispensador de resistores (estilo caixa de lenço), caixa simples, caixa com divisórias, gaveteiro, caixa com dobradiça flexível e caixa de N lados.
+- **Caixas com encaixe de dentes** e compensação de kerf: dispensador de resistores (estilo caixa de lenço), caixa simples (com puxador opcional), caixa com divisórias (soltas ou fixas, com ou sem tampa), gaveteiro, caixa com dobradiça flexível e caixa de N lados.
 - **Outras peças:** expositor inclinado de balcão, engrenagens e polias (perfil evolvente), etiquetas e chaveiros em série.
+- **Torre / casa de gato:** andares empilhados com linguetas aparentes, cantos retos ou arredondados (corte flexível), abertura redonda, janela lateral e frisos gravados.
+- **Porta-medalhas hexagonal (colmeia):** módulos unidos por gravatas de encaixe, sem fita dupla face; versão com ímã ou sem ímã; módulos avulsos para ampliar um conjunto; placa temática opcional (atletismo / corrida, futebol, basquete, luta) com silhueta própria.
 - **Gravação:** logo, texto com fonte própria (TTF/OTF), QR code e foto pontilhada, em qualquer peça.
 - **Vista 3D** montada e explodida, com as peças numeradas, e **manual de montagem** para imprimir.
 - **Conferência automática** das caixas em esquadro: monta em 3D e acusa peças que se invadem ou buracos.
 - **Estimativa** de chapas, aproveitamento, tempo e custo, a partir de uma biblioteca de materiais (espessura, kerf, velocidades, preço).
-- **Arrumação na chapa** com giro de 90° e lote de várias peças.
+- **Arrumação na chapa** com giro de 90°, colmeia para hexágonos e lote de várias peças.
 - **Conversa guiada** (um roteiro de perguntas, sem IA) para quem prefere responder a preencher campos.
 - **Conversor de SVG:** transforma qualquer SVG em "SVG plano" (sem grupos, só caminhos M/L/C/Z em mm), formato que funciona em softwares de laser que travam com grupos, como o AutoLaser. Veja `REGRAS_SVG_LASER.md`.
 

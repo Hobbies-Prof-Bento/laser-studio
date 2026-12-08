@@ -25,6 +25,25 @@ for (const tipo of Object.keys(C.TIPOS)) {
     `${e.chapas} chapa(s), aproveitamento ${Math.round(e.aproveitamento * 100)}%, corte ${(e.corte_mm / 1000).toFixed(2)} m, ≈ ${Math.round(e.tempo_s / 60)} min (velocidades = suposição)`);
   if (r.ok === false || !c3) falhou = true;
 }
+// variantes com exemplo próprio (cantos arredondados, temas, ímã, divisórias fixas com tampa e puxador)
+const variantes = [
+  ['gato', 'gato_cantos_arredondados', { cantos: 'arredondados (corte flexível)' }],
+  ['medalhas', 'medalhas_com_ima', { versao: 'com ímã (moldura removível)' }],
+  ['medalhas', 'medalhas_avulso_1modulo', { montagem: 'só módulos avulsos (ampliar um conjunto)', avulsos: 1, conectores: 1 }],
+  ['medalhas', 'medalhas_tema_atletismo', { tema: 'atletismo / corrida' }],
+  ['medalhas', 'medalhas_tema_futebol', { tema: 'futebol' }],
+  ['medalhas', 'medalhas_tema_basquete', { tema: 'basquete' }],
+  ['medalhas', 'medalhas_tema_luta', { tema: 'luta' }],
+  ['divisorias', 'divisorias_fixas_tampa_puxador', { fixacao: 'fixas (abas nas paredes e no fundo)', tampa: 'solta com abas', puxador: true }],
+  ['divisorias', 'divisorias_altura_25mm', { alturaDivMm: 25 }],
+  ['simples', 'simples_puxador', { puxador: true }]];
+for (const [tipo, nome, extra] of variantes) {
+  const p = Object.assign(C.padrao(tipo), extra), s = C.arquivoUm(tipo, p, { formato: 'plano' }), r = svgPlanoOk(s);
+  fs.writeFileSync(path.join(raiz, 'laser', tipo, `${nome}_${v}.svg`), s);
+  const m = C.modelo(tipo, p), cf = C.conferir(m);
+  console.log(`${nome}: ${m.resumo}\n  ${r.length ? 'FORA da regra SVG plano: ' + r.join(' ') : 'SVG plano OK'} | conferência 3D: ${cf.ok === null ? 'não automática' : cf.ok ? 'OK' : 'FALHA ' + cf.exemplos.join('; ')} | vista 3D: ${C.montagem3D(m).length} peça(s)`);
+  if (r.length || cf.ok === false) falhou = true;
+}
 // gravações extras (texto, QR, imagem) numa caixa simples
 const p = Object.assign(C.padrao('simples'), { gravExtras: [{ peca: 3, tipo: 'qr', conteudo: 'https://metabee.tec.br', x: 50, y: 50, tamanho: 25 }, { peca: 4, tipo: 'texto', conteudo: 'Teste', x: 50, y: 50, tamanho: 8 }] });
 const s = C.arquivoUm('simples', p, { formato: 'plano' }), r = svgPlanoOk(s);

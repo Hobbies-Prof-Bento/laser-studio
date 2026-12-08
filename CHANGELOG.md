@@ -1,5 +1,43 @@
 # CHANGELOG — Laser Studio MetaBee (caixas, peças e gravação para laser)
 
+## v2.0 — 2026-12-08 (ajustes do segundo teste)
+- Caixa com divisórias: a altura das divisórias agora é **medida do chão** (por baixo do fundo) até o topo da divisória. Se o valor passar da parede, a divisória para na altura da parede (antes dava erro); valores muito baixos sobem para o mínimo de 10 mm acima do fundo. 0 continua sendo até a borda. Sem a caixa, a medida é da base da própria divisória.
+- Porta-medalhas: opção **só módulos avulsos** para ampliar um conjunto que já existe: escolha quantos módulos (1 por medalha) e quantos lados de cada um encostam no conjunto; sai 1 gravata por lado e por camada de espaçador. Tema e silhueta ficam desligados nesse modo.
+- `gerar_arquivos.js` gera e confere também `medalhas_avulso_1modulo` e `divisorias_altura_25mm`.
+
+## v1.9 — 2026-12-08 (ajustes do primeiro teste)
+- Caixa com divisórias: altura das divisórias **em mm** (0 = altura interna toda) no lugar da porcentagem.
+- Torre / casa de gato: opção de **cantos arredondados** com corte flexível (as linhas da dobra ficam parecendo frisos). Cada andar tem 4 paredes em cata-vento, cada uma com uma face reta e uma curva, unidas por chave em T. Piso e tampo têm cantos arredondados, e as linguetas atravessam as faces retas. Raio, passo, corte e ponte são ajustáveis. A peça de teste ganhou uma amostra de corte flexível.
+- Porta-medalhas, temas refeitos:
+  - Silhuetas redesenhadas, com proporções de corpo (cabeça com rosto, tronco, coxa, panturrilha e pés).
+  - A silhueta grande ganhou **faixas de velocidade** que apoiam numa base, e a base é presa por gravata ao lado reto do módulo da direita. Assim a silhueta fica ligada ao favo e não solta na parede.
+- `gerar_arquivos.js` também gera e confere variantes: cantos arredondados, com ímã, os 4 temas, divisórias fixas com tampa e puxador, e simples com puxador.
+
+## v1.8 — 2026-12-08 (divisórias fixas, tampa e puxador)
+- Caixa com divisórias: opção **divisórias soltas ou fixas**. Nas fixas, cada divisória tem abas nas pontas que atravessam as paredes e abas embaixo (entre os cruzamentos) que entram em rasgos do fundo.
+- Caixa com divisórias: opção de **tampa** (aberta, solta com abas ou fechada colada), como na caixa simples.
+- Caixa simples e caixa com divisórias: **puxador** opcional, uma meia-lua na borda de cima da frente para levantar a tampa solta com o dedo (raio ajustável). Com o puxador, a tampa passa a ter duas abas de cada lado em vez de uma no meio.
+
+## v1.7 — 2026-12-08 (temas do porta-medalhas)
+- Placa temática opcional no porta-medalhas: **atletismo / corrida**, futebol, basquete e luta. Hexágono cheio com a silhueta e o nome gravados (nome editável), no lugar marcado com `T` no desenho livre ou à esquerda da 1ª linha.
+- Silhueta grande opcional ao lado das medalhas (altura ajustável), cortada inteira, com 2 furos para parafuso (cabeça preta fica decorativa).
+- Silhuetas desenhadas do zero pelo script (esqueleto de traços com espessura, contorno por marching squares), sem cópia de anúncios.
+
+## v1.6 — 2026-12-08 (porta-medalhas hexagonal)
+- Tipo novo **Porta-medalhas hexagonal**: módulos em colmeia com espaçador (atrás), fundo e moldura. Formatos favo, linha, pirâmide e livre (desenho com 1 e 0, linhas separadas por /). Tamanho a partir da maior medalha.
+- Sem fita dupla face: os módulos vizinhos se unem por **gravatas** (rabo-de-andorinha duplo) encaixadas nos espaçadores, e cada módulo vai na parede com um parafuso no centro, escondido atrás da medalha.
+- Duas versões: **sem ímã** (fita passa por uma fresta do fundo e a moldura é colada) e **com ímã** (3 ímãs no fundo e 3 na moldura; a moldura sai e prende a fita, troca a medalha sem ferramenta).
+- Peça de teste própria: duas meias-placas com gravata, furos de ímã com 4 folgas e a fresta da fita.
+- Arrumação em **colmeia** para hexágonos iguais (13 por chapa de 600 × 400 contra 8 pela caixa envolvente).
+- Motor: furos de forma livre (polígono) e furos redondos entram na conferência 3D.
+
+## v1.5 — 2026-12-08 (torre / casa de gato)
+- Tipo novo **Torre / casa de gato**: 1 a 4 andares empilhados, cada um com frente, trás, 2 laterais e piso; tampo no último. Frente, trás e piso passam por rasgos nas laterais e as **linguetas ficam aparentes** do lado de fora. Andares travados entre si por linguetas na borda de baixo que entram em entalhes do andar de baixo.
+- Abertura redonda (diâmetro, altura, posição e andar), furo de 4 mm para pendurar brinquedo, janela lateral de cantos arredondados (lado e andar à escolha).
+- **Frisos verticais gravados** (largura, distância e margem) que desviam sozinhos de furos, rasgos e entalhes; em frente, trás, lados ou todas as faces.
+- MDF padrão 6 mm neste tipo (suposição; 3 mm é fraco para o peso de um gato). Conferência 3D automática OK.
+- Peça de teste própria: rasgos com folgas 0 a 0,3 mm, lingueta e amostras de friso de 1 a 3 mm.
+
 ## v1.4 — 2026-12-07 (publicação)
 - Código aberto (licença MIT) e versão on-line. Sem mudança no funcionamento.
 - README, licenças das bibliotecas e da fonte, e arquivos de publicação (`deploy/`: container nginx e configuração do site).
